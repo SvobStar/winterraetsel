@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Winterrätsel – Demo Overlay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --az-raetsel-bg: #f5fafc;
+      --az-raetsel-border: #003d4f;
+      --az-raetsel-primary: #005a73;
+      --az-raetsel-primary-hover: #00718f;
+      --az-raetsel-text: #06232e;
+      --az-raetsel-error: #b3261e;
+      --az-raetsel-radius-xl: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #e3edf1;
+      color: var(--az-raetsel-text);
+    }
+
+    .page-wrapper {
+      padding: 24px;
+    }
+
+    .demo-info {
+      max-width: 800px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    #open-overlay {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--az-raetsel-primary);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #open-overlay:hover {
+      background: var(--az-raetsel-primary-hover);
+    }
+
+    /* Overlay backdrop */
+
+    .az-raetsel-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .az-raetsel-hidden {
+      display: none;
+    }
+
+    /* Overlay card */
+
+    .az-raetsel-card {
+      background: var(--az-raetsel-bg);
+      border-radius: var(--az-raetsel-radius-xl);
+      border: 4px solid var(--az-raetsel-border);
+      max-width: 960px;
+      width: calc(100% - 32px);
+      max-height: calc(100vh - 32px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .az-raetsel-header {
+      padding: 18px 24px 8px;
+      border-bottom: 1px solid rgba(0, 61, 79, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .az-raetsel-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .az-raetsel-subtitle {
+      font-size: 13px;
+      color: #415864;
+      margin-top: 2px;
+    }
+
+    .az-raetsel-close {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 6px;
+      color: #415864;
+    }
+
+    .az-raetsel-close:hover {
+      color: var(--az-raetsel-primary);
+    }
+
+    .az-raetsel-body {
+      padding: 16px 24px 20px;
+      overflow-y: auto;
+    }
+
+    /* Intro view */
+
+    .az-raetsel-intro-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .az-raetsel-intro-text p {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .az-raetsel-intro-legal {
+      margin-top: 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .az-raetsel-intro-legal input {
+      margin-top: 3px;
+    }
+
+    .az-raetsel-intro-legal a {
+      color: var(--az-raetsel-primary);
+      text-decoration: underline;
+    }
+
+    .az-raetsel-footer {
+      padding: 10px 24px 16px;
+      border-top: 1px solid rgba(0, 61, 79, 0.12);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .az-raetsel-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .az-raetsel-btn-primary {
+      background: var(--az-raetsel-primary);
+      color: #fff;
+    }
+
+    .az-raetsel-btn-primary:hover {
+      background: var(--az-raetsel-primary-hover);
+    }
+
+    .az-raetsel-btn-secondary {
+      background: transparent;
+      border: 1px solid var(--az-raetsel-primary);
+      color: var(--az-raetsel-primary);
+    }
+
+    .az-raetsel-btn-secondary:hover {
+      background: rgba(0, 90, 115, 0.06);
+    }
+
+    .az-raetsel-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Quiz view */
+
+    .az-raetsel-question-index {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .az-raetsel-question-text {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .az-raetsel-question-hint {
+      font-size: 13px;
+      color: #415864;
+      margin-bottom: 16px;
+    }
+
+    .az-raetsel-answers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .az-raetsel-answer-btn {
+      flex: 1 1 30%;
+      min-width: 180px;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--az-raetsel-primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .az-raetsel-answer-btn:hover {
+      background: var(--az-raetsel-primary-hover);
+    }
+
+    .az-raetsel-answer-btn.az-raetsel-answer-selected {
+      box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--az-raetsel-primary);
+      font-weight: 600;
+    }
+
+    .az-raetsel-tip {
+      font-size: 12px;
+      color: #415864;
+      margin-bottom: 12px;
+    }
+
+    .az-raetsel-solution-bar {
+      margin-top: 6px;
+      padding: 12px 14px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--az-raetsel-border);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .az-raetsel-solution-slots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .az-raetsel-slot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--az-raetsel-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e7f0f4;
+    }
+
+    .az-raetsel-slot-empty {
+      background: #f7fbfd;
+      color: #9aaeb8;
+    }
+
+    .az-raetsel-slot-index {
+      font-size: 10px;
+      margin-top: 2px;
+      text-align: center;
+      color: #415864;
+    }
+
+    .az-raetsel-solution-hint {
+      font-size: 12px;
+      text-align: center;
+      color: #415864;
+    }
+
+    /* Formular */
+
+    .az-raetsel-form {
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .az-raetsel-form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .az-raetsel-form-field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .az-raetsel-form-label {
+      font-size: 13px;
+    }
+
+    .az-raetsel-form-input {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #a3b6c0;
+      font-size: 14px;
+    }
+
+    .az-raetsel-form-input.az-raetsel-form-error {
+      border-color: var(--az-raetsel-error);
+      background: #fceceb;
+    }
+
+    .az-raetsel-error-text {
+      font-size: 12px;
+      color: var(--az-raetsel-error);
+    }
+
+    .az-raetsel-form-global-error {
+      font-size: 13px;
+      color: var(--az-raetsel-error);
+      margin-bottom: 8px;
+    }
+
+    .az-raetsel-form-success {
+      font-size: 14px;
+      color: #0b7a3b;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .az-raetsel-answers {
+        flex-direction: column;
+      }
+      .az-raetsel-answer-btn {
+        min-width: auto;
+      }
+      .az-raetsel-form-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="demo-info">
+      <strong>Winterrätsel-Overlay Demo</strong><br />
+      Klicken Sie auf den Button, um das Overlay wie auf der Aargauer Zeitung zu testen.  
+      Der Code läuft komplett lokal und sendet nichts an einen Server.
+    </div>
+    <button id="open-overlay">Winterrätsel öffnen</button>
+  </div>
+
+  <div id="az-raetsel-backdrop" class="az-raetsel-backdrop az-raetsel-hidden" aria-hidden="true">
+    <div class="az-raetsel-card" role="dialog" aria-modal="true">
+      <div class="az-raetsel-header">
+        <div>
+          <div class="az-raetsel-title">Winterrätselspass der Aargauer Zeitung</div>
+          <div id="az-raetsel-header-sub" class="az-raetsel-subtitle"></div>
+        </div>
+        <button type="button" class="az-raetsel-close" id="az-raetsel-close" aria-label="Overlay schliessen">
+          ×
+        </button>
+      </div>
+      <div class="az-raetsel-body">
+        <!-- Content wird per JS gerendert -->
+      </div>
+      <div class="az-raetsel-footer">
+        <button type="button" class="az-raetsel-btn az-raetsel-btn-secondary" id="az-raetsel-back-btn">
+          Zurück
+        </button>
+        <button type="button" class="az-raetsel-btn az-raetsel-btn-primary" id="az-raetsel-primary-btn">
+          Weiter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Demo-Konfiguration ---------------------------------------------------
+
+    const AZ_RAETSEL_LS_KEY = "az_winterraetsel_progress_demo";
+    const AZ_RAETSEL_SOLUTION = "REGION";
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "Wie heisst die Zeitung, die Sie gerade lesen?",
+        options: [
+          { label: "Aargauer Zeitung", letter: "R", isCorrect: true },
+          { label: "Regionalzeitung", letter: "F", isCorrect: false },
+          { label: "Qualitätsblatt", letter: "L", isCorrect: false }
+        ]
+      },
+      {
+        id: 2,
+        question: "Welches ist einer der drei abo+-Vorteile?",
+        options: [
+          { label: "Spannende Wettbewerbe", letter: "E", isCorrect: true },
+          { label: "Maloberfläche für Kinder", letter: "A", isCorrect: false },
+          { label: "Brockenstube-Gutscheine", letter: "O", isCorrect: false }
+        ]
+      },
+      {
+        id: 3,
+        question: "Welchen Podcast gibt es wirklich?",
+        options: [
+          { label: "Spaghetti mit Ketchup und Chäs", letter: "G", isCorrect: true },
+          { label: "Geflüsterte Schlagzeilen", letter: "M", isCorrect: false },
+          { label: "Tückisch für Anfänger", letter: "L", isCorrect: false }
+        ]
+      },
+      {
+        id: 4,
+        question: "Wieviel kostet das Digitalabo pro Woche?",
+        options: [
+          { label: "Weniger als mit der SBB von Zürich nach Bern", letter: "I", isCorrect: true },
+          { label: "Mehr als 5 Liter Benzin", letter: "A", isCorrect: false },
+          { label: "Gleich viel wie ein Döner Kebab", letter: "E", isCorrect: false }
+        ]
+      },
+      {
+        id: 5,
+        question: "Welches Rätsel können Sie auf diesem Portal lösen?",
+        options: [
+          { label: "Bimaru", letter: "O", isCorrect: true },
+          { label: "4-Gewinnt", letter: "F", isCorrect: false },
+          { label: "Reversi", letter: "L", isCorrect: false }
+        ]
+      },
+      {
+        id: 6,
+        question: "Von wem können Sie in diesem Portal Sketches anschauen?",
+        options: [
+          { label: "Peach Weber", letter: "N", isCorrect: true },
+          { label: "Hazel Brugger", letter: "F", isCorrect: false },
+          { label: "Marco Rima", letter: "L", isCorrect: false }
+        ]
+      }
+    ];
+
+    // --- Helper-Funktionen ----------------------------------------------------
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(AZ_RAETSEL_LS_KEY);
+        if (!raw) {
+          return {
+            introAccepted: false,
+            answers: {},
+            currentQuestionId: 1
+          };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          introAccepted: !!parsed.introAccepted,
+          answers: parsed.answers || {},
+          currentQuestionId: parsed.currentQuestionId || 1
+        };
+      } catch (e) {
+        return {
+          introAccepted: false,
+          answers: {},
+          currentQuestionId: 1
+        };
+      }
+    }
+
+    function saveProgress(progress) {
+      localStorage.setItem(AZ_RAETSEL_LS_KEY, JSON.stringify(progress));
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getSolutionFromAnswers(answers) {
+      return QUESTIONS.map(q => (answers[q.id]?.letter || "")).join("");
+    }
+
+    // --- UI-State -------------------------------------------------------------
+
+    const backdropEl = document.getElementById("az-raetsel-backdrop");
+    const bodyEl = backdropEl.querySelector(".az-raetsel-body");
+    const headerSubEl = document.getElementById("az-raetsel-header-sub");
+    const backBtn = document.getElementById("az-raetsel-back-btn");
+    const primaryBtn = document.getElementById("az-raetsel-primary-btn");
+    const closeBtn = document.getElementById("az-raetsel-close");
+
+    let uiState = {
+      view: "intro", // intro | quiz | form
+      progress: loadProgress()
+    };
+
+    function openOverlay() {
+      uiState.progress = loadProgress();
+      uiState.view = uiState.progress.introAccepted ? "quiz" : "intro";
+      render();
+      backdropEl.classList.remove("az-raetsel-hidden");
+      backdropEl.setAttribute("aria-hidden", "false");
+    }
+
+    function closeOverlay() {
+      backdropEl.classList.add("az-raetsel-hidden");
+      backdropEl.setAttribute("aria-hidden", "true");
+    }
+
+    // --- Rendering ------------------------------------------------------------
+
+    function render() {
+      if (uiState.view === "intro") {
+        renderIntroView();
+      } else if (uiState.view === "quiz") {
+        renderQuizView();
+      } else if (uiState.view === "form") {
+        renderFormView();
+      }
+    }
+
+    // Intro --------------------------------------------------------------------
+
+    function renderIntroView() {
+      headerSubEl.textContent = "So funktioniert das Winterrätsel";
+      backBtn.style.visibility = "hidden";
+      primaryBtn.textContent = "Rätsel starten";
+
+      bodyEl.innerHTML = `
+        <div class="az-raetsel-intro-title">Winterrätselspass der Aargauer Zeitung</div>
+        <div class="az-raetsel-intro-text">
+          <p>Schön, dass Sie miträtseln! In sechs Schritten sammeln Sie Buchstaben für das Lösungswort, welches auf Gewinne im Wert von CHF 5'000.– verspricht.</p>
+          <p>Auf verschiedenen Seitentypen unserer Website finden Sie Antworten auf die gestellten Fragen.</p>
+          <p>Ihre Angaben werden ausschliesslich lokal auf diesem Gerät gespeichert und werden erst versendet, wenn Sie es wünschen.</p>
+          <p><strong>So funktioniert's:</strong> Über das Schneeflocken-Symbol unten rechts können Sie Ihre Antworten sammeln. Beantworten Sie die Frage und speichern Sie Ihre Eingabe. Im letzten Schritt senden Sie uns das Lösungswort.</p>
+        </div>
+        <div class="az-raetsel-intro-legal">
+          <input type="checkbox" id="az-raetsel-legal-checkbox" />
+          <label for="az-raetsel-legal-checkbox">
+            Ich habe die
+            <a href="https://www.aargauerzeitung.ch/services/agb-nutzungsbedingungen-und-datenschutzerklaerung-ld.994641?nativeApp=false" target="_blank" rel="noopener noreferrer">
+              Teilnahmebedingungen und die AGBs
+            </a>
+            gelesen und bin einverstanden.
+          </label>
+        </div>
+      `;
+
+      const legalCheckbox = document.getElementById("az-raetsel-legal-checkbox");
+      primaryBtn.disabled = !legalCheckbox.checked;
+      legalCheckbox.addEventListener("change", () => {
+        primaryBtn.disabled = !legalCheckbox.checked;
+      });
+
+      primaryBtn.onclick = () => {
+        if (!legalCheckbox.checked) return;
+        uiState.progress.introAccepted = true;
+        saveProgress(uiState.progress);
+        uiState.view = "quiz";
+        render();
+      };
+
+      backBtn.onclick = closeOverlay;
+    }
+
+    // Quiz ---------------------------------------------------------------------
+
+    function renderQuizView() {
+      const qId = uiState.progress.currentQuestionId || 1;
+      const question = QUESTIONS.find(q => q.id === qId) || QUESTIONS[0];
+
+      headerSubEl.textContent = `Frage ${question.id} von 6`;
+      backBtn.style.visibility = "visible";
+      backBtn.textContent = "Zur Intro";
+      primaryBtn.textContent = "Lösung einreichen";
+
+      const shuffledOptions = shuffleArray(question.options);
+      const stored = uiState.progress.answers[question.id];
+
+      const answersHtml = shuffledOptions
+        .map(opt => {
+          const isSelected = stored && stored.label === opt.label;
+          return `
+            <button
+              type="button"
+              class="az-raetsel-answer-btn ${isSelected ? "az-raetsel-answer-selected" : ""}"
+              data-label="${opt.label.replace(/"/g, "&quot;")}"
+              data-letter="${opt.letter}"
+            >
+              ${opt.label}
+            </button>
+          `;
+        })
+        .join("");
+
+      const solutionWord = getSolutionFromAnswers(uiState.progress.answers);
+
+      bodyEl.innerHTML = `
+        <div class="az-raetsel-question-index">Frage ${question.id} von 6</div>
+        <div class="az-raetsel-question-text">${question.id}. ${question.question}</div>
+        <div class="az-raetsel-question-hint">Wählen Sie die passende Antwort und erhalten Sie den entsprechenden Buchstaben.</div>
+        <div class="az-raetsel-tip">
+          Tipp: Sie können die Fragen in beliebiger Reihenfolge beantworten. Ihre Eingaben werden nur lokal auf diesem Gerät gespeichert.
+        </div>
+        <div class="az-raetsel-answers">
+          ${answersHtml}
+        </div>
+        <div class="az-raetsel-solution-bar">
+          <div class="az-raetsel-solution-slots">
+            ${QUESTIONS.map((q, index) => {
+              const ans = uiState.progress.answers[q.id];
+              const letter = ans?.letter || "";
+              const emptyClass = letter ? "" : " az-raetsel-slot-empty";
+              return `
+                <div class="az-raetsel-slot${emptyClass}" data-slot-question-id="${q.id}">
+                  ${letter || ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="az-raetsel-slot-row-indices">
+            ${QUESTIONS.map((_, index) => {
+              return `<div class="az-raetsel-slot-index">${index + 1}</div>`;
+            }).join("")}
+          </div>
+          <div class="az-raetsel-solution-hint">
+            Durch Klick auf den jeweiligen Kreis erhalten Sie die Frage zum Buchstaben.
+          </div>
+          <div class="az-raetsel-solution-hint">
+            Aktuelles Lösungswort: <strong>${solutionWord || "______"}</strong>
+          </div>
+        </div>
+      `;
+
+      // Answer click
+      bodyEl.querySelectorAll(".az-raetsel-answer-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const label = btn.getAttribute("data-label");
+          const letter = btn.getAttribute("data-letter");
+          uiState.progress.answers[question.id] = { label, letter };
+          saveProgress(uiState.progress);
+          renderQuizView(); // neu rendern, um Auswahl + Slots zu aktualisieren
+        });
+      });
+
+      // Slot click
+      bodyEl.querySelectorAll(".az-raetsel-slot").forEach(slot => {
+        slot.addEventListener("click", () => {
+          const targetId = Number(slot.getAttribute("data-slot-question-id"));
+          uiState.progress.currentQuestionId = targetId;
+          saveProgress(uiState.progress);
+          renderQuizView();
+        });
+      });
+
+      backBtn.onclick = () => {
+        uiState.view = "intro";
+        render();
+      };
+
+      primaryBtn.onclick = () => {
+        uiState.view = "form";
+        render();
+      };
+    }
+
+    // Form ---------------------------------------------------------------------
+
+    function renderFormView() {
+      headerSubEl.textContent = "Lösung einreichen";
+
+      backBtn.style.visibility = "visible";
+      backBtn.textContent = "Zurück zum Rätsel";
+      primaryBtn.textContent = "Angaben senden";
+
+      const solutionFromState = getSolutionFromAnswers(uiState.progress.answers);
+
+      bodyEl.innerHTML = `
+        <div class="az-raetsel-question-text" style="margin-bottom: 4px;">Gewinnspiel-Teilnahme</div>
+        <div class="az-raetsel-question-hint" style="margin-bottom: 12px;">
+          Bitte füllen Sie alle Felder aus und tragen Sie Ihr Lösungswort ein. Für diese Demo werden die Angaben nur lokal geprüft
+          und nicht an einen Server gesendet.
+        </div>
+        <div id="az-raetsel-form-global-error" class="az-raetsel-form-global-error" style="display:none;"></div>
+        <div id="az-raetsel-form-success" class="az-raetsel-form-success" style="display:none;"></div>
+        <form class="az-raetsel-form" id="az-raetsel-form">
+          <div class="az-raetsel-form-row">
+            <div class="az-raetsel-form-field">
+              <label class="az-raetsel-form-label" for="az-f-vorname">Vorname</label>
+              <input class="az-raetsel-form-input" id="az-f-vorname" type="text" />
+              <div class="az-raetsel-error-text" data-error-for="az-f-vorname"></div>
+            </div>
+            <div class="az-raetsel-form-field">
+              <label class="az-raetsel-form-label" for="az-f-name">Name</label>
+              <input class="az-raetsel-form-input" id="az-f-name" type="text" />
+              <div class="az-raetsel-error-text" data-error-for="az-f-name"></div>
+            </div>
+          </div>
+
+          <div class="az-raetsel-form-field">
+            <label class="az-raetsel-form-label" for="az-f-strasse">Strasse und Nummer</label>
+            <input class="az-raetsel-form-input" id="az-f-strasse" type="text" />
+            <div class="az-raetsel-error-text" data-error-for="az-f-strasse"></div>
+          </div>
+
+          <div class="az-raetsel-form-row">
+            <div class="az-raetsel-form-field">
+              <label class="az-raetsel-form-label" for="az-f-plz">PLZ</label>
+              <input class="az-raetsel-form-input" id="az-f-plz" type="text" />
+              <div class="az-raetsel-error-text" data-error-for="az-f-plz"></div>
+            </div>
+            <div class="az-raetsel-form-field">
+              <label class="az-raetsel-form-label" for="az-f-ort">Ort</label>
+              <input class="az-raetsel-form-input" id="az-f-ort" type="text" />
+              <div class="az-raetsel-error-text" data-error-for="az-f-ort"></div>
+            </div>
+          </div>
+
+          <div class="az-raetsel-form-field">
+            <label class="az-raetsel-form-label" for="az-f-email">E-Mail-Adresse</label>
+            <input class="az-raetsel-form-input" id="az-f-email" type="email" />
+            <div class="az-raetsel-error-text" data-error-for="az-f-email"></div>
+          </div>
+
+          <div class="az-raetsel-form-field">
+            <label class="az-raetsel-form-label" for="az-f-solution">Lösungswort</label>
+            <input class="az-raetsel-form-input" id="az-f-solution" type="text" value="${solutionFromState}" />
+            <div class="az-raetsel-error-text" data-error-for="az-f-solution"></div>
+          </div>
+        </form>
+      `;
+
+      const formEl = document.getElementById("az-raetsel-form");
+      const globalErrorEl = document.getElementById("az-raetsel-form-global-error");
+      const successEl = document.getElementById("az-raetsel-form-success");
+
+      function setFieldError(id, msg) {
+        const input = document.getElementById(id);
+        const errorEl = bodyEl.querySelector(`.az-raetsel-error-text[data-error-for="${id}"]`);
+        if (msg) {
+          input.classList.add("az-raetsel-form-error");
+          if (errorEl) errorEl.textContent = msg;
+        } else {
+          input.classList.remove("az-raetsel-form-error");
+          if (errorEl) errorEl.textContent = "";
+        }
+      }
+
+      function validateForm() {
+        globalErrorEl.style.display = "none";
+        successEl.style.display = "none";
+        globalErrorEl.textContent = "";
+        successEl.textContent = "";
+
+        const fields = [
+          "az-f-vorname",
+          "az-f-name",
+          "az-f-strasse",
+          "az-f-plz",
+          "az-f-ort",
+          "az-f-email",
+          "az-f-solution"
+        ];
+
+        let hasError = false;
+        fields.forEach(id => setFieldError(id, null));
+
+        const values = {};
+        fields.forEach(id => {
+          values[id] = document.getElementById(id).value.trim();
+        });
+
+        fields.forEach(id => {
+          if (!values[id]) {
+            setFieldError(id, "Dieses Feld darf nicht leer sein.");
+            hasError = true;
+          }
+        });
+
+        if (values["az-f-email"] && !/^\S+@\S+\.\S+$/.test(values["az-f-email"])) {
+          setFieldError("az-f-email", "Bitte geben Sie eine gültige E-Mail-Adresse ein.");
+          hasError = true;
+        }
+
+        if (values["az-f-solution"] && values["az-f-solution"].trim().toUpperCase() !== AZ_RAETSEL_SOLUTION) {
+          setFieldError("az-f-solution", "Das Lösungswort ist leider nicht korrekt.");
+          hasError = true;
+        }
+
+        if (hasError) {
+          globalErrorEl.textContent = "Bitte füllen Sie alle Pflichtfelder korrekt aus.";
+          globalErrorEl.style.display = "block";
+          return false;
+        }
+
+        return true;
+      }
+
+      backBtn.onclick = () => {
+        uiState.view = "quiz";
+        render();
+      };
+
+      primaryBtn.onclick = () => {
+        if (!validateForm()) return;
+
+        // In der echten Implementation hier POST an Backend senden.
+        // In der Demo zeigen wir nur eine Erfolgsmeldung.
+        successEl.textContent =
+          "Vielen Dank! In dieser Demo wurden Ihre Daten nur lokal geprüft und nicht an einen Server gesendet.";
+        successEl.style.display = "block";
+      };
+    }
+
+    // --- Event-Wiring --------------------------------------------------------
+
+    document.getElementById("open-overlay").addEventListener("click", openOverlay);
+    closeBtn.addEventListener("click", closeOverlay);
+
+    // Schliessen beim Klick auf die dunkle Fläche (optional)
+    backdropEl.addEventListener("click", event => {
+      if (event.target === backdropEl) {
+        closeOverlay();
+      }
+    });
+  </script>
+</body>
+</html>
